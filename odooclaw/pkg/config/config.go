@@ -258,7 +258,10 @@ type OdooConfig struct {
 	AllowFrom          FlexibleStringSlice `json:"allow_from"           env:"ODOOCLAW_CHANNELS_ODOO_ALLOW_FROM"`
 	AllowGroupMentions bool                `json:"allow_group_mentions" env:"ODOOCLAW_CHANNELS_ODOO_ALLOW_GROUP_MENTIONS"`
 	WebhookToken       string              `json:"webhook_token"        env:"ODOOCLAW_CHANNELS_ODOO_WEBHOOK_TOKEN"`
-	ReasoningChannelID string              `json:"reasoning_channel_id" env:"ODOOCLAW_CHANNELS_ODOO_REASONING_CHANNEL_ID"`
+	// RequireWebhookToken makes the Odoo webhooks fail closed: with no
+	// webhook_token configured every call is rejected instead of accepted.
+	RequireWebhookToken bool   `json:"require_webhook_token" env:"ODOOCLAW_CHANNELS_ODOO_REQUIRE_WEBHOOK_TOKEN"`
+	ReasoningChannelID  string `json:"reasoning_channel_id" env:"ODOOCLAW_CHANNELS_ODOO_REASONING_CHANNEL_ID"`
 	// Proactive configures the assistance engine that answers Odoo's "the user
 	// opened this screen; would you say something?". Off by default: an
 	// assistant that starts talking before anyone asked for it should be an

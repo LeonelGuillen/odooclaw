@@ -3,6 +3,7 @@ package odoo
 import (
 	"bytes"
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -247,6 +248,17 @@ func (c *OdooChannel) WebhookPath() string {
 	return "/webhook/odoo"
 }
 
+// webhookAuthorized checks X-OdooClaw-Token in constant time. With no token
+// configured it accepts the call unless require_webhook_token is set.
+func (c *OdooChannel) webhookAuthorized(r *http.Request) bool {
+	expected := c.config.WebhookToken
+	if expected == "" {
+		return !c.config.RequireWebhookToken
+	}
+	got := r.Header.Get("X-OdooClaw-Token")
+	return subtle.ConstantTimeCompare([]byte(got), []byte(expected)) == 1
+}
+
 func (c *OdooChannel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == c.systemWebhookPath() {
 		c.serveSystemWebhook(w, r)
@@ -266,8 +278,7 @@ func (c *OdooChannel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 
 	// Verify webhook token if configured
-	token := r.Header.Get("X-OdooClaw-Token")
-	if c.config.WebhookToken != "" && token != c.config.WebhookToken {
+	if !c.webhookAuthorized(r) {
 		slog.Warn("Rejected webhook: invalid token", "remote", r.RemoteAddr)
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
@@ -407,8 +418,7 @@ func (c *OdooChannel) serveSystemWebhook(w http.ResponseWriter, r *http.Request)
 	defer r.Body.Close()
 
 	// Verify webhook token if configured — same behavior as the chat webhook.
-	token := r.Header.Get("X-OdooClaw-Token")
-	if c.config.WebhookToken != "" && token != c.config.WebhookToken {
+	if !c.webhookAuthorized(r) {
 		slog.Warn("Rejected Odoo system webhook: invalid token", "remote", r.RemoteAddr)
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
