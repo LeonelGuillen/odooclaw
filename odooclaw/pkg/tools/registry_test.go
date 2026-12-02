@@ -361,3 +361,23 @@ func TestToolRegistry_ConcurrentAccess(t *testing.T) {
 		t.Error("expected tools to be registered after concurrent access")
 	}
 }
+
+func TestRegistryDenyPatterns(t *testing.T) {
+	r := NewToolRegistry()
+	r.Register(newMockTool("exec", "run a command"))
+	r.Register(newMockTool("dev_view", "build a view"))
+	r.SetDenyPatterns([]string{" EXEC ", "dev_*", ""})
+	r.Register(newMockTool("dev_apply_change", "apply"))
+	r.Register(newMockTool("knowledge_add", "add"))
+	for _, name := range []string{"exec", "dev_view", "dev_apply_change"} {
+		if _, ok := r.Get(name); ok {
+			t.Errorf("%s should be denied", name)
+		}
+		if res := r.Execute(context.Background(), name, nil); !res.IsError {
+			t.Errorf("%s should not execute", name)
+		}
+	}
+	if _, ok := r.Get("knowledge_add"); !ok {
+		t.Errorf("knowledge_add should stay registered")
+	}
+}

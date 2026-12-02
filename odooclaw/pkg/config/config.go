@@ -747,17 +747,21 @@ type MediaCleanupConfig struct {
 }
 
 type ToolsConfig struct {
-	AllowReadPaths  []string             `json:"allow_read_paths"  env:"ODOOCLAW_TOOLS_ALLOW_READ_PATHS"`
-	AllowWritePaths []string             `json:"allow_write_paths" env:"ODOOCLAW_TOOLS_ALLOW_WRITE_PATHS"`
-	Web             WebToolsConfig       `json:"web"`
-	Cron            CronToolsConfig      `json:"cron"`
-	Exec            ExecConfig           `json:"exec"`
-	Skills          SkillsToolsConfig    `json:"skills"`
-	MediaCleanup    MediaCleanupConfig   `json:"media_cleanup"`
-	MCP             MCPConfig            `json:"mcp"`
-	Selection       ToolsSelectionConfig `json:"selection"`
-	Claims          ClaimsGuardConfig    `json:"claims"`
-	History         ToolsHistoryConfig   `json:"history"`
+	AllowReadPaths  []string `json:"allow_read_paths"  env:"ODOOCLAW_TOOLS_ALLOW_READ_PATHS"`
+	AllowWritePaths []string `json:"allow_write_paths" env:"ODOOCLAW_TOOLS_ALLOW_WRITE_PATHS"`
+	// Deny lists tool names (glob patterns such as "dev_*") that are never
+	// registered. Selection is not a boundary: only an unregistered tool
+	// cannot run. Empty by default, which keeps the upstream behaviour.
+	Deny         []string             `json:"deny" env:"ODOOCLAW_TOOLS_DENY"`
+	Web          WebToolsConfig       `json:"web"`
+	Cron         CronToolsConfig      `json:"cron"`
+	Exec         ExecConfig           `json:"exec"`
+	Skills       SkillsToolsConfig    `json:"skills"`
+	MediaCleanup MediaCleanupConfig   `json:"media_cleanup"`
+	MCP          MCPConfig            `json:"mcp"`
+	Selection    ToolsSelectionConfig `json:"selection"`
+	Claims       ClaimsGuardConfig    `json:"claims"`
+	History      ToolsHistoryConfig   `json:"history"`
 }
 
 // DefaultMaxHistoryMessages caps the conversation history sent to the model

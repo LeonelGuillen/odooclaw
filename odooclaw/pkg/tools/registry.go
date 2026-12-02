@@ -3,6 +3,7 @@ package tools
 import (
 	"context"
 	"fmt"
+	"path"
 	"sort"
 	"strings"
 	"sync"
@@ -17,6 +18,37 @@ type ToolRegistry struct {
 	tools           map[string]Tool
 	mu              sync.RWMutex
 	retrievalEngine *RetrievalEngine
+	deny            []string
+}
+
+// SetDenyPatterns makes the registry refuse tools whose name matches any of
+// the glob patterns (path.Match syntax, case-insensitive). Tools already
+// registered that match are removed, so the call order does not matter.
+func (r *ToolRegistry) SetDenyPatterns(patterns []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.deny = r.deny[:0]
+	for _, p := range patterns {
+		if p = strings.ToLower(strings.TrimSpace(p)); p != "" {
+			r.deny = append(r.deny, p)
+		}
+	}
+	for name := range r.tools {
+		if r.deniedLocked(name) {
+			delete(r.tools, name)
+			logger.InfoCF("tools", "Tool removed by tools.deny", map[string]any{"name": name})
+		}
+	}
+}
+
+func (r *ToolRegistry) deniedLocked(name string) bool {
+	lower := strings.ToLower(name)
+	for _, p := range r.deny {
+		if ok, _ := path.Match(p, lower); ok {
+			return true
+		}
+	}
+	return false
 }
 
 func NewToolRegistry() *ToolRegistry {
@@ -29,6 +61,10 @@ func (r *ToolRegistry) Register(tool Tool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	name := tool.Name()
+	if r.deniedLocked(name) {
+		logger.InfoCF("tools", "Tool registration denied by tools.deny", map[string]any{"name": name})
+		return
+	}
 	if _, exists := r.tools[name]; exists {
 		logger.WarnCF("tools", "Tool registration overwrites existing tool",
 			map[string]any{"name": name})

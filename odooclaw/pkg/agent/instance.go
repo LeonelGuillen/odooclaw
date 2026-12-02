@@ -85,6 +85,9 @@ func NewAgentInstance(
 	allowWritePaths := compilePatterns(cfg.Tools.AllowWritePaths)
 
 	toolsRegistry := tools.NewToolRegistry()
+	if cfg != nil {
+		toolsRegistry.SetDenyPatterns(cfg.Tools.Deny)
+	}
 	toolsRegistry.Register(tools.NewReadFileTool(workspace, readRestrict, allowReadPaths))
 	toolsRegistry.Register(tools.NewWriteFileTool(workspace, restrict, allowWritePaths))
 	toolsRegistry.Register(tools.NewListDirTool(workspace, readRestrict, allowReadPaths))
