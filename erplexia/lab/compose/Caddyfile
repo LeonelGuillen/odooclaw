@@ -1,0 +1,18 @@
+# TLS in front of the gateway. Only the Odoo webhook and the health check are
+# exposed, and only to the Odoo.sh egress IPs (space separated in ODOO_EGRESS_IPS).
+{$LAB_DOMAIN} {
+	@odoo {
+		path /webhook/odoo /health
+		remote_ip {$ODOO_EGRESS_IPS}
+	}
+	handle @odoo {
+		reverse_proxy gateway:18790
+	}
+	handle {
+		respond 404
+	}
+	log {
+		output stdout
+		format json
+	}
+}

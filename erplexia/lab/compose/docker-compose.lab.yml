@@ -1,0 +1,70 @@
+# ERPLEXIA phase 0.5 lab — OdooClaw gateway on a VPS (operation plane, read-only).
+#
+# Run from erplexia/lab/compose on the VPS:
+#   cp ../.env.example .env && chmod 600 .env && $EDITOR .env
+#   set -a && . ./.env && set +a
+#   python3 ../scripts/render_config.py ../config/gateway.readonly.template.json ./runtime/config.json
+#   docker compose -f docker-compose.lab.yml build
+#   docker compose -f docker-compose.lab.yml up -d gateway
+#   docker compose -f docker-compose.lab.yml --profile https up -d caddy   # only when Odoo must reach the webhook
+#
+# The image is built from THIS branch (erplexia/phase-0.5-lab): the upstream
+# image does not contain tools.deny nor require_webhook_token.
+name: erplexia-lab
+
+services:
+  gateway:
+    build:
+      context: ../../../odooclaw
+      dockerfile: docker/Dockerfile
+    image: erplexia/odooclaw-lab:phase-0.5
+    command: ["gateway"]
+    environment:
+      ODOOCLAW_CONFIG: /run/erplexia/config.json
+      ODOOCLAW_HOME: /home/odooclaw/.odooclaw
+      ODOO_URL: ${ODOO_URL}
+    volumes:
+      - ./runtime/config.json:/run/erplexia/config.json:ro
+      - gateway-state:/home/odooclaw/.odooclaw
+    ports:
+      - "127.0.0.1:18790:18790"   # never published on a public interface; Caddy fronts it
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: ["ALL"]
+    mem_limit: 1g
+    pids_limit: 256
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18790/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  caddy:
+    image: caddy:2.8
+    profiles: ["https"]
+    depends_on: [gateway]
+    environment:
+      LAB_DOMAIN: ${LAB_DOMAIN}
+      ODOO_EGRESS_IPS: ${ODOO_EGRESS_IPS}
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  gateway-state:
+  caddy-data:

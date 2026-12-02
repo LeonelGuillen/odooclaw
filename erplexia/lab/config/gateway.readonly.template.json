@@ -1,0 +1,77 @@
+{
+  "_comment": "ERPLEXIA lab — operation plane, READ-ONLY. Rendered by scripts/render_config.py from environment variables. Never commit the rendered file.",
+  "agents": {
+    "defaults": {
+      "workspace": "${ODOOCLAW_WORKSPACE}",
+      "restrict_to_workspace": true,
+      "allow_read_outside_workspace": false,
+      "model_name": "primary",
+      "max_tokens": 2048,
+      "temperature": 0.2,
+      "max_tool_iterations": 6,
+      "tool_result_max_chars": 4000
+    }
+  },
+  "bindings": [],
+  "engram": { "enabled": false },
+  "model_list": [
+    {
+      "model_name": "primary",
+      "model": "${LLM_MODEL}",
+      "api_key": "${LLM_API_KEY}",
+      "api_base": "${LLM_API_BASE}"
+    }
+  ],
+  "channels": {
+    "odoo": { "enabled": false },
+    "telegram": { "enabled": false },
+    "discord": { "enabled": false },
+    "whatsapp": { "enabled": false },
+    "slack": { "enabled": false },
+    "line": { "enabled": false },
+    "qq": { "enabled": false },
+    "dingtalk": { "enabled": false },
+    "feishu": { "enabled": false },
+    "onebot": { "enabled": false },
+    "maixcam": { "enabled": false },
+    "wecom": { "enabled": false },
+    "wecom_app": { "enabled": false },
+    "wecom_aibot": { "enabled": false }
+  },
+  "tools": {
+    "deny": [
+      "exec", "read_file", "write_file", "edit_file", "append_file", "list_dir",
+      "spawn", "subagent", "install_skill", "find_skills", "web_search", "web_fetch",
+      "i2c", "spi", "cron", "dev_*", "odoo_set_line_quantity", "artifact_create",
+      "knowledge_add", "memory_import_history", "mcp_odoo_manager_*"
+    ],
+    "web": {
+      "duckduckgo": { "enabled": false },
+      "brave": { "enabled": false },
+      "perplexity": { "enabled": false }
+    },
+    "exec": { "enable_deny_patterns": true },
+    "skills": { "registries": { "clawhub": { "enabled": false } } },
+    "selection": { "mode": "dynamic", "max_tools": 12, "always": [], "areas": [] },
+    "claims": { "guard": true },
+    "history": { "max_messages": 20 },
+    "mcp": {
+      "enabled": true,
+      "servers": {
+        "erplexia": {
+          "enabled": true,
+          "type": "http",
+          "url": "${ODOO_URL}/mcp",
+          "headers": { "X-MCP-Key": "${MCP_KEY}" }
+        },
+        "odoo-manager": { "enabled": false },
+        "whisper-stt": { "enabled": false },
+        "edge-tts": { "enabled": false },
+        "ocr-invoice": { "enabled": false }
+      }
+    }
+  },
+  "devices": { "enabled": false },
+  "heartbeat": { "enabled": false },
+  "gateway": { "host": "0.0.0.0", "port": 18790 }
+}

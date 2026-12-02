@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thin adapters: each server action reads env.context["mcp_params"] (set by odooclaw_mcp)
+     and calls one method of erplexia.lab.tools. No business rule lives here. -->
+<odoo>
+    <record id="action_erplexia_partner_search" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: partner_search</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].partner_search(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_partner_search" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_partner_search</field>
+        <field name="description">Find customers or contacts by name, tax id (VAT) or exact internal reference. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_partner_search"/>
+        <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to search", "maxLength": 100}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["query"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">101</field>
+    </record>
+    <record id="action_erplexia_partner_credit" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: partner_credit</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].partner_credit(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_partner_credit" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_partner_credit</field>
+        <field name="description">Receivable, payable and credit limit of a customer (commercial entity), in the current company currency. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_partner_credit"/>
+        <field name="input_schema">{"type": "object", "properties": {"partner_id": {"type": "integer", "minimum": 1}}, "required": ["partner_id"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">102</field>
+    </record>
+    <record id="action_erplexia_partner_open_invoices" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: partner_open_invoices</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].partner_open_invoices(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_partner_open_invoices" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_partner_open_invoices</field>
+        <field name="description">Posted customer invoices of a partner that are unpaid or partially paid, oldest due date first. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_partner_open_invoices"/>
+        <field name="input_schema">{"type": "object", "properties": {"partner_id": {"type": "integer", "minimum": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["partner_id"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">103</field>
+    </record>
+    <record id="action_erplexia_invoice_status" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: invoice_status</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].invoice_status(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_invoice_status" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_invoice_status</field>
+        <field name="description">State, payment state, total and residual of a customer invoice or credit note by its number. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_invoice_status"/>
+        <field name="input_schema">{"type": "object", "properties": {"name": {"type": "string", "maxLength": 100}}, "required": ["name"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">104</field>
+    </record>
+    <record id="action_erplexia_sale_order_status" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: sale_order_status</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].sale_order_status(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_sale_order_status" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_sale_order_status</field>
+        <field name="description">State, invoice status and total of a sales order by its reference. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_sale_order_status"/>
+        <field name="input_schema">{"type": "object", "properties": {"name": {"type": "string", "maxLength": 100}}, "required": ["name"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">105</field>
+    </record>
+    <record id="action_erplexia_partner_sale_orders" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: partner_sale_orders</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].partner_sale_orders(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_partner_sale_orders" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_partner_sale_orders</field>
+        <field name="description">Latest sales orders of a customer. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_partner_sale_orders"/>
+        <field name="input_schema">{"type": "object", "properties": {"partner_id": {"type": "integer", "minimum": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["partner_id"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">106</field>
+    </record>
+    <record id="action_erplexia_product_search" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: product_search</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].product_search(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_product_search" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_product_search</field>
+        <field name="description">Find products by name or exact internal code, with sales price. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_product_search"/>
+        <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to search", "maxLength": 100}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["query"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">107</field>
+    </record>
+    <record id="action_erplexia_product_stock" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: product_stock</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].product_stock(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_product_stock" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_product_stock</field>
+        <field name="description">On-hand, free and forecast quantity of a product. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_product_stock"/>
+        <field name="input_schema">{"type": "object", "properties": {"product_id": {"type": "integer", "minimum": 1}}, "required": ["product_id"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">108</field>
+    </record>
+    <record id="action_erplexia_partner_pending_deliveries" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: partner_pending_deliveries</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].partner_pending_deliveries(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_partner_pending_deliveries" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_partner_pending_deliveries</field>
+        <field name="description">Outgoing deliveries of a customer that are not done or cancelled. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_partner_pending_deliveries"/>
+        <field name="input_schema">{"type": "object", "properties": {"partner_id": {"type": "integer", "minimum": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["partner_id"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">109</field>
+    </record>
+    <record id="action_erplexia_lead_search" model="ir.actions.server">
+        <field name="name">ERPLEXIA lab: lead_search</field>
+        <field name="model_id" ref="model_erplexia_lab_tools"/>
+        <field name="state">code</field>
+        <!-- Odoo 19: without group_ids, run() requires WRITE access on the action model (ir_actions.py _can_execute_action_on_records) -->
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="code">action = env["erplexia.lab.tools"].lead_search(env.context.get("mcp_params") or {})</field>
+    </record>
+    <record id="mcp_tool_erplexia_lead_search" model="odooclaw.mcp.tool">
+        <field name="name">erplexia_lead_search</field>
+        <field name="description">Find CRM leads or opportunities by title or company name. Read-only.</field>
+        <field name="model_name">erplexia.lab.tools</field>
+        <field name="action_id" ref="action_erplexia_lead_search"/>
+        <field name="input_schema">{"type": "object", "properties": {"query": {"type": "string", "description": "Text to search", "maxLength": 100}, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, "required": ["query"], "additionalProperties": false}</field>
+        <field name="is_write" eval="False"/>
+        <field name="sequence">110</field>
+    </record>
+</odoo>
